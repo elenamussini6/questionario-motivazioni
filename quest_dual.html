@@ -109,7 +109,8 @@ function renderDemo(){
  form.onsubmit=e=>{e.preventDefault();id=document.getElementById('pid').value.trim();if(!id){document.getElementById('pid').focus();return;}for(const [k] of fields){if(k==='pid')continue;const el=document.getElementById(k);demo[k]=el.disabled?'':el.value;}step=0;render();scrollTo(0,0);};
 }
 function demoRows(){const bmi=Number(demo.weight)>0&&Number(demo.height)>0?(Number(demo.weight)/(Number(demo.height)/100)**2).toFixed(2):'';return [...fields.filter(f=>f[0]!=='pid').map(f=>[id,'DATI_PARTECIPANTE',f[0],demo[f[0]]??'','']),[id,'DATI_PARTECIPANTE','BMI',bmi,bmi]];}
-function render(){if(step===-1){renderDemo();return}if(step===blocks.length){app.innerHTML='<h1>Fine questionari</h1><button id="send">Invia risposte</button><p id="sendStatus" role="status"></p><p>Esporta le risposte di prova in CSV. I punteggi esplorativi non sono punteggi standardizzati.</p><button id="export">Esporta risposte CSV</button> <button id="scores">Esporta scoring CSV</button> <button class="secondary" id="back">Indietro</button>';document.getElementById('send').onclick=sendToSheets;document.getElementById('export').onclick=download;document.getElementById('scores').onclick=downloadScores;document.getElementById('back').onclick=()=>{step--;render()};return}
+function render(){if(step===-1){renderDemo();return}if(step===blocks.length){app.innerHTML='<h1>Invio risposte</h1><p id="sendStatus" role="status">Salvataggio in corso…</p><button id="send" hidden>Riprova invio</button>';document.getElementById('send').onclick=sendToSheets;sendToSheets();return}
+
 const b=blocks[step];app.innerHTML=`<p class="muted">Bozza · Sezione ${step+1} di ${blocks.length}</p><h1>${b.id==='UPPSP'?'Impulsività – indice esplorativo':b.id}</h1><div class="progress"><div class="bar" style="width:${100*(step+1)/blocks.length}%"></div></div>${b.missing?`<p class="error">${esc(b.missing)}</p>`:`<p>${esc(b.intro)}</p>`+b.items.map((q,i)=>`<fieldset class="question"><legend>${i+1}. ${esc(q)}</legend><div class="options">${b.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${answers[b.id]?.[i]===j?'checked':''}> ${esc(o)}</label>`).join('')}</div></fieldset>`).join('')}<p class="error" id="err"></p><div class="actions"><button class="secondary" id="back">Indietro</button><button id="next">${b.missing?'Salta (anteprima)':'Avanti'}</button></div>`;
 if(!b.missing){answers[b.id]??=Array(b.items.length).fill(null);app.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{answers[b.id][Number(el.name.slice(1))]=Number(el.value)})}document.getElementById('back').onclick=()=>{step--;render();scrollTo(0,0)};document.getElementById('next').onclick=()=>{if(!b.missing&&answers[b.id].some(x=>x===null)){document.getElementById('err').textContent='Rispondi a tutte le domande.';return}step++;render();scrollTo(0,0)}}
 // Scoring separato dalle risposte grezze. Nessuna imputazione.
@@ -141,19 +142,20 @@ function scoreRows(){
  return out;
 }
 function downloadScores(){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=[['participant','scale','score','method','value','status'],...demoRows().map(r=>[r[0],r[1],r[2],r[2]==='BMI'?'calcolo':'dato dichiarato',r[3],'']),...scoreRows()];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scoring_anteprima.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function download(){const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=[['participant','scale','item','response','code'],...demoRows()];for(const b of blocks){if(!b.items)continue;b.items.forEach((q,i)=>{const j=answers[b.id]?.[i];rows.push([id,b.id,b.ids?.[i]??i+1,j==null?'':b.opts[j],j==null?'':b.id==='MAIA'?j:j+1])})}const blob=new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risposte_anteprima.csv';a.click();URL.revokeObjectURL(a.href)}render();
+function download(){const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=[['participant','scale','item','response','code'],...demoRows()];for(const b of blocks){if(!b.items)continue;b.items.forEach((q,i)=>{const j=answers[b.id]?.[i];rows.push([id,b.id,b.ids?.[i]??i+1,j==null?'':b.opts[j],j==null?'':b.id==='MAIA'?j:j+1])})}const blob=new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risposte_anteprima.csv';a.click();URL.revokeObjectURL(a.href)}
 
-    const SCRIPT_URL ='https://script.google.com/macros/s/AKfycbwSmk4hgvhXXirqfjtW1Qflla4NPgSdIL1yThF_ZyVUO26gN7h13H77xeHgHWmmsKR20A/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwSmk4hgvhXXirqfjtW1Qflla4NPgSdIL1yThF_ZyVUO26gN7h13H77xeHgHWmmsKR20A/exec';
 let submissionId=null;
 async function sendToSheets(){
  const btn=document.getElementById('send'), status=document.getElementById('sendStatus');
- if(!SCRIPT_URL.startsWith('https://script.google.com/macros/s/')||!SCRIPT_URL.endsWith('/exec')){status.textContent='URL Apps Script non configurato.';return;}
+ if(!SCRIPT_URL.startsWith('https://script.google.com/macros/s/')||!SCRIPT_URL.endsWith('/exec')){status.textContent='URL Apps Script non configurato. Avvisa il ricercatore.';return;}
  if(!submissionId)submissionId=crypto.randomUUID();
  const responses=demoRows();
  for(const b of blocks){if(!b.items)continue;b.items.forEach((q,i)=>{const j=answers[b.id]?.[i];responses.push([id,b.id,b.ids?.[i]??i+1,j==null?'':b.opts[j],j==null?'':b.id==='MAIA'?j:j+1]);});}
  const scores=[...demoRows().map(r=>[r[0],r[1],r[2],r[2]==='BMI'?'calcolo':'dato dichiarato',r[3],'']),...scoreRows()];
  btn.disabled=true;status.textContent='Invio in corso…';
- try{const res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sessionId:submissionId,participant:id,responses,scores})});const data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||'Invio non confermato');status.textContent='Risposte salvate correttamente.';document.getElementById('back').disabled=true;}
- catch(e){status.textContent='Invio non confermato. Controlla il foglio prima di riprovare. Puoi esportare il CSV.';btn.disabled=false;}
+ try{const res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sessionId:submissionId,participant:id,responses,scores})});const data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||'Invio non confermato');app.innerHTML='<h1>Risposte inviate</h1><p>Grazie per aver partecipato allo studio.</p>';scrollTo(0,0);}
+ catch(e){status.textContent='Salvataggio non confermato. Avvisa il ricercatore e non chiudere la pagina. Dettaglio: '+e.message;btn.hidden=false;btn.disabled=false;}
 }
+render();
 </script></body></html>
