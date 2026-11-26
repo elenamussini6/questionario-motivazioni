@@ -1,0 +1,145 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Batteria questionari — bozza</title><style>
+:root{font-family:system-ui,Arial,sans-serif;color:#213440;background:#f2f6f8}*{box-sizing:border-box}body{margin:0;padding:20px 12px}.panel{max-width:850px;margin:auto;background:white;border:1px solid #dce6eb;border-radius:16px;padding:clamp(18px,4vw,38px)}h1{margin-top:0}.muted{color:#536771}.question{border:1px solid #dae4e9;border-radius:12px;padding:18px;margin:16px 0}.question legend{font-weight:650;line-height:1.5;padding:0 5px}.options{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.options label{cursor:pointer;flex:1;min-width:65px;text-align:center;border:1px solid #b8cbd4;border-radius:9px;padding:12px 7px}.options label:has(input:checked){background:#206e86;color:white}.options input{accent-color:#206e86}input:not([type=radio]),select{display:block;width:100%;padding:12px;border:1px solid #9db6c2;border-radius:8px;font:inherit;margin:7px 0 18px}.actions{display:flex;justify-content:space-between;gap:12px;margin-top:25px}button{background:#206e86;border:0;border-radius:8px;color:white;padding:13px 24px;font:inherit;cursor:pointer}button.secondary{background:#e7eff2;color:#213440}button:disabled{opacity:.6}.error{color:#b42318;min-height:25px}.progress{height:9px;background:#e5edf1;border-radius:20px;overflow:hidden;margin:20px 0}.bar{background:#206e86;height:100%;transition:width .2s}.success{background:#e6f5ed;padding:20px;border-radius:10px}
+</style><body><main class="panel" id="app"></main><script>
+const maiaQuestions = [
+  "Quando provo dolore o disagio, cerco comunque di andare avanti con quello che stavo facendo",
+  "Provo ad ignorare il dolore",
+  "Allontano le sensazioni di fastidio focalizzandomi su qualcosa",
+  "Quando provo sensazioni corporee spiacevoli, mi occupo di qualcos'altro, così non devo sentirle",
+  "Quando sento un dolore fisico, mi agito",
+  "Inizio a preoccuparmi che ci sia qualcosa che non va se percepisco un disagio",
+  "Posso notare una sensazione corporea spiacevole senza preoccuparmene",
+  "Quando sono a disagio o provo dolore non riesco a togliermelo dalla mente",
+  "Posso prestare attenzione sul mio respiro senza farmi distrarre dalle cose che succedono attorno a me",
+  "Posso mantenere la consapevolezza delle mie sensazioni fisiche interiori anche se attorno a me avvengono molte cose",
+  "Posso ritrovare la consapevolezza del mio corpo se sono distratto",
+  "Riesco a mantenere la consapevolezza del mio corpo nella sua interezza anche quando una parte di me è dolorante o a disagio",
+  "Sono capace di focalizzarmi intenzionalmente sul mio corpo nella sua interezza",
+  "Noto di sentire il mio corpo diverso dopo un’esperienza serena",
+  "Noto che il mio respiro diventa libero e agevole quando mi sento a mio agio",
+  "Noto come il mio corpo cambia quando mi sento felice/gioioso",
+  "Nel mio corpo mi sento a casa",
+  "Sento che il mio corpo è un posto sicuro",
+  "Mi fido delle sensazioni del mio corpo"
+];
+const bpqBlock1 = [
+  "Avere gli occhi inumiditi o che stanno lacrimando",
+  "Una sensazione di gonfiore del mio corpo o di parti del mio corpo",
+  "Avere la pelle d’oca",
+  "Dolori di stomaco e intestino",
+  "Un senso di gonfiore o dilatazione dello stomaco",
+  "Sentire i palmi delle mani sudati",
+  "Sudorazione della fronte",
+  "Tremore delle labbra",
+  "Sudorazione delle ascelle",
+  "Quale sia la temperatura del viso (in particolare delle orecchie)"
+];
+const bpqBlock2 = [
+  "Ho difficoltà a coordinare la respirazione mentre mangio",
+  "Quando mangio, ho difficoltà a parlare",
+  "Ho difficoltà a coordinare la respirazione con il parlare",
+  "Quando mangio, ho difficoltà a coordinare la deglutizione, la masticazione e/o il succhiare con la respirazione",
+  "Ho una tosse persistente che interferisce con il mio parlare e mangiare",
+  "Mi sento soffocare quando mangio",
+  "Quando parlo, spesso sento che dovrei tossire o deglutire la saliva che ho in bocca",
+  "Quando respiro, sento di non riuscire ad avere abbastanza ossigeno",
+  "Ho acidità di stomaco",
+  "Ho un’indigestione",
+  "Dopo aver mangiato ho problemi digestivi",
+  "Ho la diarrea"
+];
+const bpqBlock2Intro = `
+Il sistema nervoso autonomo è la parte del suo sistema nervoso che regola il suo sistema cardiovascolare,
+respiratorio, digestivo e di regolazione della temperatura corporea. Inoltre, è coinvolto nell’esperienza e
+nell’espressione delle emozioni. Il sistema nervoso autonomo, in ognuno di noi, può funzionare in maniera
+diversa. Questa scala è stata sviluppata per misurare il modo in cui reagisce il suo sistema nervoso autonomo.
+Per favore, valuti quanto ciascuna delle seguenti affermazioni sia frequente per lei:
+`;
+
+
+const soa=["Svolgo le mie azioni senza una mia reale intenzionalità", "Io sono l’artefice delle mie azioni", "Le conseguenze delle mie azioni sembrano non seguire in maniera logica le mie stesse azioni", "I miei movimenti sono automatici; il mio corpo li esegue semplicemente", "Le cose che faccio dipendono solo dal mio libero arbitrio", "La decisione su se e quando agire è nelle mie mani", "Nulla di tutto ciò che faccio è veramente volontario", "Mi sento come se fossi un robot radiocomandato durante lo svolgimento delle mie azioni", "Il mio comportamento è pianificato da me, dall’inizio alla fine", "Sono pienamente responsabile di tutte le conseguenze delle mie azioni"];
+const bis=["Pianifico le attività attentamente", "Faccio le cose senza pensarci", "Decido velocemente", "Mi affido alla sorte", "Non “focalizzo l’attenzione”", "I miei pensieri “vanno a gran velocità”", "Pianifico i viaggi con molto anticipo", "Ho autocontrollo", "Mi concentro facilmente", "Risparmio con regolarità", "Non riesco a star fermo durante gli spettacoli o le lezioni", "Sono un attento pensatore", "Faccio progetti per una sicurezza lavorativa", "Dico cose senza pensare", "Mi piace pensare a problemi complessi", "Cambio lavoro", "Agisco “d’impulso”", "Mi annoio facilmente quando devo risolvere dei problemi concettuali", "Agisco sull’impulso del momento", "Sono un pensatore assiduo", "Cambio residenza", "Compro le cose d’impulso", "Riesco a pensare ad un solo problema per volta", "Cambio hobby", "Spendo più di quello che guadagno", "Quando penso ho spesso pensieri estranei", "Mi interesso più al presente che al futuro", "Sono irrequieto a teatro o durante le lezioni", "Mi piacciono i rompicapo", "Sono orientato verso il futuro"];
+
+const traitQuestions = [
+  "Generalmente mi sento tranquillo/a.",
+  "Tendo a stancarmi facilmente.",
+  "Mi capita di piangere facilmente.",
+  "Vorrei essere felice come sembrano esserlo gli altri.",
+  "Spesso faccio fatica a prendere decisioni.",
+  "Di solito mi sento riposato/a.",
+  "Generalmente mi sento calmo/a e padrone/a di me.",
+  "Ho la sensazione che le difficoltà si accumulino e diventino difficili da superare.",
+  "Tendo a preoccuparmi eccessivamente per cose poco importanti.",
+  "Generalmente mi sento felice.",
+  "Spesso mi lascio influenzare dalle preoccupazioni.",
+  "Tendo ad avere poca fiducia in me stesso/a.",
+  "Generalmente mi sento sicuro/a.",
+  "Cerco di evitare le situazioni difficili.",
+  "Mi capita spesso di sentirmi triste o scoraggiato/a.",
+  "Generalmente mi sento soddisfatto/a.",
+  "Mi capita di preoccuparmi per cose che potrebbero andare male.",
+  "Tendo a prendere molto sul serio le delusioni.",
+  "Generalmente mi sento una persona equilibrata.",
+  "Quando penso ai miei problemi, tendo a sentirmi teso/a o agitato/a."
+];
+const ius=["Quando le cose accadono improvvisamente mi agito molto", "Le cose che non conosco mi infastidiscono", "Le persone dovrebbero sempre pensare a cosa potrebbe accadere. Questo farà sì che non accadano cose brutte", "Anche quando pianifichi molto bene le cose, un piccolo dettaglio può rovinare tutto", "Voglio sempre sapere cosa mi accadrà in futuro", "Non sopporto quando le cose accadono improvvisamente", "Dovrei essere sempre preparato prima che accada qualcosa", "Sentirmi incerto mi blocca nel fare la maggior parte delle cose", "Quando non sono certo su cosa fare rimango paralizzato", "Quando non so cosa accadrà, non riesco a fare le cose molto bene", "Anche la più piccola preoccupazione può bloccarmi nel fare le cose", "Devo stare lontano da tutte le cose di cui non sono certo"];
+const seq=(n)=>Array.from({length:n},(_,i)=>i+1);
+const blocks=[
+{id:'SOAS',items:soa,ids:[3,4,5,6,8,9,10,11,12,13],opts:seq(7),intro:'Indica il tuo grado di accordo con ogni affermazione. 1 = totalmente in disaccordo; 7 = totalmente d’accordo. (Ancoraggi da confermare per questa versione.)'},
+{id:'BPQ_BO',items:bpqBlock1,opts:['Mai','Occasionalmente','Spesso'],intro:'Nella maggior parte delle situazioni sono consapevole di:'},
+{id:'BPQ_AR',items:bpqBlock2,opts:['Mai','Occasionalmente','Spesso'],intro:bpqBlock2Intro},
+{id:'MAIA',items:maiaQuestions,opts:[0,1,2,3,4,5],intro:'Indica quanto spesso ciascuna affermazione si riferisce generalmente alla tua vita quotidiana. 0 = Mai; 5 = Sempre.'},
+{id:'CFI',ids:Array.from({length:19},(_,i)=>i+2),items:["Faccio fatica a prendere decisioni quando mi trovo in situazioni difficili.", "Considero diverse opzioni prima di prendere una decisione.", "Quando incontro situazioni difficili, mi sembra di perdere il controllo.", "Mi piace osservare le situazioni difficili da prospettive diverse.", "Cerco informazioni aggiuntive prima di attribuire delle cause a un comportamento.", "Nelle situazioni difficili sono così stressato che non riesco a pensare a una soluzione.", "Cerco di considerare le cose dal punto di vista di un’altra persona.", "Trovo problematico che esistano tanti modi diversi di affrontare situazioni difficili.", "Sono bravo a mettermi nei panni degli altri.", "Quando incontro situazioni difficili, non so cosa fare.", "È importante osservare le situazioni difficili da molte prospettive.", "Nelle situazioni difficili considero diverse opzioni prima di decidere come comportarmi.", "Spesso osservo una situazione da punti di vista differenti.", "Sono capace di superare le difficoltà che incontro nella vita.", "Considero tutti i fatti e le informazioni disponibili prima di attribuire delle cause a un comportamento.", "Mi sembra di non avere il potere di cambiare le cose nelle situazioni difficili.", "Quando incontro situazioni difficili, mi fermo a pensare a diversi modi di risolverle.", "Riesco a pensare a più di un modo per risolvere una situazione difficile.", "Considero diverse opzioni prima di reagire a situazioni difficili."],opts:seq(7),intro:'Indica quanto sei d’accordo. 1 = completamente in disaccordo; 7 = completamente d’accordo.'},
+{id:'CFS',items:["Riesco a comunicare un’idea in molti modi diversi.", "Evito le situazioni nuove e insolite.", "Mi sembra di non avere mai la possibilità di prendere decisioni.", "Riesco a trovare soluzioni praticabili a problemi apparentemente irrisolvibili.", "Raramente ho possibilità di scelta quando decido come comportarmi.", "Sono disponibile a impegnarmi per trovare soluzioni creative ai problemi.", "In qualsiasi situazione, sono in grado di agire in modo appropriato.", "Il mio comportamento è il risultato di decisioni consapevoli che prendo.", "In qualsiasi situazione, ho molti modi possibili di comportarmi.", "Ho difficoltà a utilizzare le mie conoscenze su un determinato argomento nelle situazioni della vita reale.", "Sono disponibile ad ascoltare e a considerare alternative per affrontare un problema.", "Ho la fiducia in me stesso necessaria per provare modi diversi di comportarmi."],opts:seq(6),intro:'Indica quanto sei d’accordo con ciascuna affermazione. 1 = completamente in disaccordo; 6 = completamente d’accordo.'},
+{id:'BIS11',items:bis,opts:['Mai/Raramente','Talvolta','Spesso','Quasi sempre/Sempre'],intro:'Gentile Signore/a, nel seguente questionario vengono elencate una serie di situazioni nelle quali le persone usualmente vengono a trovarsi nel corso della propria vita. Ad ogni frase può rispondere scegliendo la modalità che si presta meglio a descriverLa. Il questionario va compilato nella sua totalità secondo quanto Lei pensa e senza l’aiuto di altre persone. Ovviamente, non esistono risposte giuste o sbagliate; è importante solo descrivere i propri sentimenti personali.'},
+{id:'UPPSP',items:["Porto a termine ciò che inizio.", "Mi impegno a finire anche i compiti noiosi.", "Continuo a lavorare anche quando un compito diventa difficile.", "Di solito completo le attività che mi sono prefissato.", "Rifletto sulle conseguenze prima di agire.", "Prendo decisioni dopo aver valutato le alternative.", "Di solito penso attentamente prima di parlare.", "Preferisco pianificare le mie azioni prima di intraprenderle.", "Quando sono turbato agisco senza riflettere.", "Quando mi sento male faccio cose di cui poi mi pento.", "Quando provo emozioni negative fatico a controllare i miei impulsi.", "Quando sono arrabbiato posso agire impulsivamente.", "Quando sono molto felice faccio cose senza pensare alle conseguenze.", "Quando sono entusiasta fatico a trattenermi.", "Quando sono di ottimo umore posso correre rischi eccessivi.", "Quando sono molto eccitato agisco senza riflettere.", "Mi piace provare esperienze nuove ed emozionanti.", "Mi attirano le attività avventurose.", "Mi piace fare cose che comportano un po’ di rischio.", "Cerco occasioni che mi offrano sensazioni intense."],opts:['Completamente d’accordo','Abbastanza d’accordo','Abbastanza in disaccordo','Completamente in disaccordo'],intro:'Indica quanto sei d’accordo con ogni affermazione.'},
+{id:'ANSIA_TRATTO_NON_STANDARD',items:traitQuestions,opts:['Quasi mai','Qualche volta','Spesso','Quasi sempre'],intro:'Indica quanto frequentemente ciascuna affermazione descrive come ti senti generalmente.'},
+{id:'IUS_R',items:ius,opts:['Per niente d’accordo','Un po’ d’accordo','Moderatamente d’accordo','Molto d’accordo','Completamente d’accordo'],intro:'Di seguito troverà una serie di affermazioni. La preghiamo di leggere attentamente ciascuna affermazione e di selezionare la risposta che meglio la descrive.'}
+];
+let step=-1,id='',answers={},demo={}; const app=document.getElementById('app');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fields=[
+ ['pid','Codice identificativo del partecipante','text'],['age','Età (compiuta o da compiere nel 2026)','number',0,120],['sex','Sesso biologico alla nascita',['Femminile','Maschile','Intersex / variazioni delle caratteristiche sessuali','Preferisco non rispondere']],['weight','Peso (kg)','number',1,500],['height','Altezza (cm)','number',30,280],['caffeine','Hai consumato caffè o tè nelle ultime 24 ore?',['Sì','No','Non ricordo','Preferisco non rispondere']],['caffeine_day','Giorno dell’ultimo consumo',['Oggi','Ieri']],['caffeine_time','Ora dell’ultimo caffè o tè','time'],['meds','Assumi medicinali?',['Sì','No','Preferisco non rispondere']],['meds_detail','Quali medicinali assumi? (facoltativo)','text'],['sport','Pratichi sport o attività fisica regolarmente?',['Sì','No','Preferisco non rispondere']],['sport_type','Quale tipo di sport o attività fisica?','text'],['sport_hours','Quante ore alla settimana complessivamente?','number',0,168],['illness','Hai patologie o malattie da dichiarare?',['Sì','No','Preferisco non rispondere']],['illness_detail','Quali patologie o malattie? (facoltativo)','text']];
+function renderDemo(){
+ app.innerHTML=`<h1>Dati del partecipante</h1><p class="muted">Inserisci il codice assegnato. Non inserire nome o cognome. I dati sanitari sono facoltativi.</p><form id="demoform">${fields.map(([k,label,type,min,max])=>`<div id="wrap_${k}"><label for="${k}">${esc(label)}</label>${Array.isArray(type)?`<select id="${k}"><option value="">Seleziona</option>${type.map(v=>`<option ${demo[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input id="${k}" type="${type}" value="${esc(k==='pid'?id:demo[k]??'')}" ${type==='number'?`min="${min}" max="${max}" step="${k==='age'?1:0.1}"`:''} ${k==='pid'?'required maxlength="100"':''}>`}</div>`).join('')}<button type="submit">Inizia questionari</button></form><p class="muted">Bozza sperimentale: alcune scale non sono validate. Salvataggio esclusivamente locale.</p>`;
+ const form=document.getElementById('demoform');
+ const conditional={caffeine_day:'caffeine',caffeine_time:'caffeine',meds_detail:'meds',sport_type:'sport',sport_hours:'sport',illness_detail:'illness'};
+ function sync(){for(const [k,parent] of Object.entries(conditional)){const el=document.getElementById(k),visible=document.getElementById(parent).value==='Sì';document.getElementById('wrap_'+k).hidden=!visible;el.disabled=!visible;}}
+ form.addEventListener('change',sync);sync();
+ form.onsubmit=e=>{e.preventDefault();id=document.getElementById('pid').value.trim();if(!id){document.getElementById('pid').focus();return;}for(const [k] of fields){if(k==='pid')continue;const el=document.getElementById(k);demo[k]=el.disabled?'':el.value;}step=0;render();scrollTo(0,0);};
+}
+function demoRows(){const bmi=Number(demo.weight)>0&&Number(demo.height)>0?(Number(demo.weight)/(Number(demo.height)/100)**2).toFixed(2):'';return [...fields.filter(f=>f[0]!=='pid').map(f=>[id,'DATI_PARTECIPANTE',f[0],demo[f[0]]??'','']),[id,'DATI_PARTECIPANTE','BMI',bmi,bmi]];}
+function render(){if(step===-1){renderDemo();return}if(step===blocks.length){app.innerHTML='<h1>Fine anteprima</h1><p>Esporta le risposte di prova in CSV. I punteggi esplorativi non sono punteggi standardizzati.</p><button id="export">Esporta risposte CSV</button> <button id="scores">Esporta scoring CSV</button> <button class="secondary" id="back">Indietro</button>';document.getElementById('export').onclick=download;document.getElementById('scores').onclick=downloadScores;document.getElementById('back').onclick=()=>{step--;render()};return}
+const b=blocks[step];app.innerHTML=`<p class="muted">Bozza · Sezione ${step+1} di ${blocks.length}</p><h1>${b.id==='UPPSP'?'Impulsività – indice esplorativo':b.id}</h1><div class="progress"><div class="bar" style="width:${100*(step+1)/blocks.length}%"></div></div>${b.missing?`<p class="error">${esc(b.missing)}</p>`:`<p>${esc(b.intro)}</p>`+b.items.map((q,i)=>`<fieldset class="question"><legend>${i+1}. ${esc(q)}</legend><div class="options">${b.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${answers[b.id]?.[i]===j?'checked':''}> ${esc(o)}</label>`).join('')}</div></fieldset>`).join('')}<p class="error" id="err"></p><div class="actions"><button class="secondary" id="back">Indietro</button><button id="next">${b.missing?'Salta (anteprima)':'Avanti'}</button></div>`;
+if(!b.missing){answers[b.id]??=Array(b.items.length).fill(null);app.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{answers[b.id][Number(el.name.slice(1))]=Number(el.value)})}document.getElementById('back').onclick=()=>{step--;render();scrollTo(0,0)};document.getElementById('next').onclick=()=>{if(!b.missing&&answers[b.id].some(x=>x===null)){document.getElementById('err').textContent='Rispondi a tutte le domande.';return}step++;render();scrollTo(0,0)}}
+// Scoring separato dalle risposte grezze. Nessuna imputazione.
+function scoreRows(){
+ const out=[];
+ const vals=(key,items,base,reverse=[],max=0)=>{
+  const a=answers[key]; if(!a||a.some(x=>x===null||x===undefined))return null;
+  return items.map(i=>{const v=a[i-1]+base;return reverse.includes(i)?max+base-v:v});
+ };
+ const add=(key,name,items,base,reverse,max,method,status)=>{
+  const v=vals(key,items,base,reverse,max);const value=v===null?'':v.reduce((a,b)=>a+b,0)/(method==='mean'?v.length:1);
+  out.push([id,key,name,method,value,v===null?'incompleto':status]);
+ };
+ const rev=[1,7,8,9,10,12,13,15,20,29,30];
+ const groups={Attenzione:[5,9,11,20,28],Impulsivita_motoria:[2,3,4,17,19,22,25],Autocontrollo:[1,8,7,12,13,14],Complessita_cognitiva:[10,15,18,27,29],Perseveranza:[16,21,23,30],Instabilita_cognitiva:[6,24,26]};
+ for(const [name,items] of Object.entries(groups))add('BIS11',name,items,1,rev,4,'sum','griglia PDF allegata');
+ for(const [name,items] of Object.entries({Attentiva:[...groups.Attenzione,...groups.Instabilita_cognitiva],Motoria:[...groups.Impulsivita_motoria,...groups.Perseveranza],Non_pianificazione:[...groups.Autocontrollo,...groups.Complessita_cognitiva],Totale:seq(30)}))add('BIS11',name,items,1,rev,4,'sum','griglia PDF allegata');
+ add('SOAS','SoPA',[2,5,6,9,10],1,[],7,'mean','provvisorio: ancoraggi da confermare');
+ add('SOAS','SoNA',[1,3,4,7,8],1,[],7,'mean','provvisorio: ancoraggi da confermare');
+ add('IUS_R','Totale',seq(12),1,[],5,'sum','IUS-R 12 item');
+ add('ANSIA_TRATTO_NON_STANDARD','Totale_esplorativo',seq(20),1,[1,6,7,10,13,16,19],4,'sum','indice non validato; inversioni per contenuto');
+ add('CFS','Totale',seq(12),1,[2,3,5,10],6,'sum','traduzione di lavoro non verificata; chiave Zagaria 2024');
+ const cfiControl=[1,3,6,8,10,14,16];
+ add('CFI','Control',cfiControl,1,[1,3,6,8,10,16],7,'sum','traduzione/ricostruzione di lavoro');
+ add('CFI','Alternatives',seq(19).filter(i=>!cfiControl.includes(i)),1,[],7,'sum','traduzione/ricostruzione di lavoro');
+ add('CFI','Totale_esplorativo',seq(19),1,[1,3,6,8,10,16],7,'sum','non validato');
+ for(const [k,n] of ['Mancanza_perseveranza','Mancanza_premeditazione','Urgenza_negativa','Urgenza_positiva','Ricerca_sensazioni'].entries()){const ix=seq(4).map(i=>i+4*k);add('UPPSP',n,ix,1,k>=2?ix:[],4,'sum','item esplorativi originali, NON S-UPPS-P validata');}
+ for(const key of ['BPQ_BO','BPQ_AR','MAIA'])out.push([id,key,'','','','non calcolato: versione o chiave non verificata']);
+ return out;
+}
+function downloadScores(){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=[['participant','scale','score','method','value','status'],...demoRows().map(r=>[r[0],r[1],r[2],r[2]==='BMI'?'calcolo':'dato dichiarato',r[3],'']),...scoreRows()];const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='scoring_anteprima.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function download(){const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';const rows=[['participant','scale','item','response','code'],...demoRows()];for(const b of blocks){if(!b.items)continue;b.items.forEach((q,i)=>{const j=answers[b.id]?.[i];rows.push([id,b.id,b.ids?.[i]??i+1,j==null?'':b.opts[j],j==null?'':b.id==='MAIA'?j:j+1])})}const blob=new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risposte_anteprima.csv';a.click();URL.revokeObjectURL(a.href)}render();
+</script></body></html>
